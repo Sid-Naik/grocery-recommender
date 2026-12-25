@@ -12,7 +12,7 @@ Given a user's past orders, predict which products will be in their next order.
 ## Data
 Instacart Market Basket Analysis (Kaggle): about 3 million orders from about
 200,000 users across about 50,000 products. Not stored in this repo;
-```
+```python
 import kagglehub
 
 # Download latest version
