@@ -1,8 +1,9 @@
 import argparse
 
-from recommender.baselines import popular
+from recommender.baselines import buy_again, ceiling, popular
 from recommender.config import Config
 from recommender.data import (
+    build_gaps,
     build_history,
     build_truth,
     load_lines,
@@ -11,6 +12,7 @@ from recommender.data import (
     split_of,
 )
 from recommender.evaluate import score_at_k
+from recommender.features import build_features, product_stats
 
 
 def run(cfg: Config) -> dict[str, dict[str, float]]:
@@ -20,10 +22,20 @@ def run(cfg: Config) -> dict[str, dict[str, float]]:
 
     history = build_history(orders, load_lines(cfg.data_dir, "prior"))
     truth = build_truth(orders, load_lines(cfg.data_dir, "train"))
+    features = build_features(
+        history, build_gaps(orders), product_stats(history), cfg.recent_orders
+    )
+
+    test_features = features.filter(split_of() == "test")
     test_truth = truth.filter(split_of() == "test")
     test_users = test_truth.select("user_id").unique()
 
-    return {"Most popular": score_at_k(popular(history, test_users, cfg.k), test_truth, cfg.k)}
+    recommendations = {
+        "Most popular": popular(history, test_users, cfg.k),
+        "Buy again": buy_again(test_features, cfg.k),
+        "Ceiling": ceiling(test_features, test_truth, cfg.k),
+    }
+    return {name: score_at_k(recs, test_truth, cfg.k) for name, recs in recommendations.items()}
 
 
 def main() -> None:

@@ -1,8 +1,11 @@
 import polars as pl
 import pytest
 
-from recommender.baselines import popular, top_k
+from recommender.baselines import buy_again, ceiling, popular, top_k
 from recommender.data import (
+    LINE_TYPES,
+    ORDER_TYPES,
+    build_gaps,
     build_history,
     build_truth,
     load_lines,
@@ -11,6 +14,7 @@ from recommender.data import (
     split_of,
 )
 from recommender.evaluate import score_at_k
+from recommender.features import build_features, product_stats
 
 ORDERS_CSV = """\
 order_id,user_id,eval_set,order_number,order_dow,order_hour_of_day,days_since_prior_order
@@ -102,3 +106,69 @@ def test_popular_gives_everyone_the_best_sellers():
     users = pl.DataFrame({"user_id": [2, 9]})
 
     assert popular(history, users, k=2).rows() == [(2, 10), (2, 11), (9, 10), (9, 11)]
+
+
+def test_gap_comes_from_the_order_being_predicted(data_dir):
+    assert build_gaps(load_orders(data_dir)).rows() == [(1, 21.0)]
+
+
+@pytest.fixture
+def history():
+    schema = {
+        "user_id": ORDER_TYPES["user_id"],
+        "product_id": LINE_TYPES["product_id"],
+        "order_number": ORDER_TYPES["order_number"],
+    }
+    rows = [(1, 10, 1), (1, 11, 1), (1, 10, 2), (1, 12, 2), (1, 12, 3), (2, 10, 1)]
+    return pl.DataFrame(rows, schema=schema, orient="row")
+
+
+@pytest.fixture
+def gaps():
+    schema = {"user_id": pl.UInt32, "days_since_prior_order": pl.Float32}
+    return pl.DataFrame([(1, 7.0), (2, 30.0)], schema=schema, orient="row")
+
+
+def test_product_stats_by_hand(history):
+    assert product_stats(history).sort("product_id").rows() == [
+        (10, 3 / 4, 1 / 2),
+        (11, 1 / 4, 0.0),
+        (12, 2 / 4, 1.0),
+    ]
+
+
+def test_features_for_a_three_order_history(history, gaps):
+    features = build_features(history, gaps, product_stats(history), recent_orders=2)
+
+    assert features.sort("user_id", "product_id").rows() == [
+        (1, 10, 2, 2 / 3, 1 / 2, 1, 3, 5 / 3, 7.0, 3 / 4, 1 / 2),
+        (1, 11, 1, 1 / 3, 0.0, 2, 3, 5 / 3, 7.0, 1 / 4, 0.0),
+        (1, 12, 2, 2 / 3, 1.0, 0, 3, 5 / 3, 7.0, 2 / 4, 1.0),
+        (2, 10, 1, 1.0, 1.0, 0, 1, 1.0, 30.0, 3 / 4, 1 / 2),
+    ]
+
+
+def test_one_shopper_gets_the_same_features_alone_or_in_a_crowd(history, gaps):
+    stats = product_stats(history)
+    everyone = build_features(history, gaps, stats).filter(pl.col("user_id") == 1)
+    alone = build_features(history.filter(pl.col("user_id") == 1), gaps, stats)
+
+    assert alone.sort("product_id").equals(everyone.sort("product_id"))
+
+
+def test_buy_again_breaks_ties_by_latest_purchase(history, gaps):
+    features = build_features(history, gaps, product_stats(history))
+
+    assert buy_again(features, k=2).rows() == [(1, 12), (1, 10), (2, 10)]
+
+
+def test_ceiling_only_counts_products_bought_before(history, gaps):
+    features = build_features(history, gaps, product_stats(history))
+    truth = pl.DataFrame(
+        {"user_id": [1, 1, 2], "product_id": [11, 99, 98]},
+        schema={"user_id": pl.UInt32, "product_id": pl.UInt32},
+    )
+    best = ceiling(features, truth, k=10)
+
+    assert best.rows() == [(1, 11)]
+    assert score_at_k(best, truth, k=10)["recall"] == pytest.approx((1 / 2 + 0) / 2)
