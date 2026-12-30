@@ -24,14 +24,22 @@ uv run python -m scripts.download
 - Metric: Recall@10 (share of the next order's products found in the top 10),
   plus Precision@10.
 
-## Run
+## App
+```bash
+uv run streamlit run streamlit_app.py
+```
+Pick a shopper, change their last order or the days since it, and see the 10 products most
+likely to be in their next one. The app reads only the files in `artifacts/`, so it runs
+without the dataset. The shoppers in `shoppers.json` are made up.
+
+## Train
 ```bash
 uv run python -m recommender.pipeline --sample-users 5000
 uv run python -m recommender.pipeline
 ```
 The first command is a quick check on 5,000 users and saves nothing. The second gives the
-real numbers and saves the model and scores to `artifacts/`. It takes about 90 seconds and
-2.6 GB of memory on two CPU cores.
+real numbers and saves the model, scores and app catalogue to `artifacts/`. It takes about
+90 seconds and 2.7 GB of memory on two CPU cores.
 
 ## Results
 Scored on 13,198 shoppers the model never saw:
@@ -65,5 +73,6 @@ and how recently they bought the product. It never suggests a product they haven
 
 ## Dataset terms
 "The Instacart Online Grocery Shopping Dataset 2017" is for non-commercial use only and can't
-be passed on, so this repo holds no order data, only the trained model and total scores. See the
+be passed on, so this repo holds no order data. It has only the trained model, overall scores,
+and two totals for each of the 127 products in the app. See the
 [dataset terms](https://gist.github.com/jeremystan/582eba13d6ee27ed465c43dc78934700).

@@ -6,6 +6,7 @@ from pathlib import Path
 class Config:
     data_dir: Path = Path("data")
     artifacts_dir: Path = Path("artifacts")
+    catalogue: Path = Path("catalogue.csv")
     k: int = 10
     recent_orders: int = 5
     sample_users: int | None = None
