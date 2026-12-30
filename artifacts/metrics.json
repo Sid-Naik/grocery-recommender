@@ -1,0 +1,24 @@
+{
+  "k": 10,
+  "test_users": 13198,
+  "trees": 118,
+  "bought_share": 0.09780025419305857,
+  "scores": {
+    "Most popular": {
+      "recall": 0.06878790841951346,
+      "precision": 0.07291256250947113
+    },
+    "Buy again": {
+      "recall": 0.3285573450863743,
+      "precision": 0.2747007122291256
+    },
+    "LightGBM": {
+      "recall": 0.35458385433894507,
+      "precision": 0.29996969237763305
+    },
+    "Ceiling": {
+      "recall": 0.5555440879633071,
+      "precision": 0.5161236550992575
+    }
+  }
+}

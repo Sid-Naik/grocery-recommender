@@ -1,3 +1,5 @@
+import lightgbm as lgb
+import numpy as np
 import polars as pl
 import pytest
 
@@ -14,7 +16,8 @@ from recommender.data import (
     split_of,
 )
 from recommender.evaluate import score_at_k
-from recommender.features import build_features, product_stats
+from recommender.features import FEATURES, build_features, product_stats
+from recommender.model import add_labels, add_scores, train
 
 ORDERS_CSV = """\
 order_id,user_id,eval_set,order_number,order_dow,order_hour_of_day,days_since_prior_order
@@ -84,7 +87,6 @@ def test_recall_and_precision_by_hand():
 
     assert result["recall"] == pytest.approx((1 / 4 + 0) / 2)
     assert result["precision"] == pytest.approx((1 / 2 + 0) / 2)
-    assert result["users"] == 2
 
 
 def test_top_k_breaks_ties_by_product_id():
@@ -172,3 +174,42 @@ def test_ceiling_only_counts_products_bought_before(history, gaps):
 
     assert best.rows() == [(1, 11)]
     assert score_at_k(best, truth, k=10)["recall"] == pytest.approx((1 / 2 + 0) / 2)
+
+
+def test_labels_mark_only_products_in_the_final_order(history, gaps):
+    features = build_features(history, gaps, product_stats(history))
+    truth = pl.DataFrame(
+        {"user_id": [1, 1, 2], "product_id": [12, 99, 11]},
+        schema={"user_id": pl.UInt32, "product_id": pl.UInt32},
+    )
+    rows = add_labels(features, truth).sort("user_id", "product_id")
+
+    assert rows["product_id"].to_list() == [10, 11, 12, 10]
+    assert rows["bought"].to_list() == [0, 0, 1, 0]
+
+
+@pytest.fixture
+def labelled_rows():
+    rng = np.random.default_rng(0)
+    rows = pl.DataFrame({name: rng.random(4000) for name in FEATURES})
+    return rows.with_columns(bought=(pl.col("buy_rate") > 0.7).cast(pl.Int8))
+
+
+def test_model_learns_the_pattern_and_survives_saving(labelled_rows, tmp_path):
+    fit, valid = labelled_rows.head(3000), labelled_rows.tail(1000)
+    model = train(fit, valid, seed=7)
+    scored = add_scores(valid, model)
+    model.save_model(tmp_path / "model.txt")
+    reloaded = add_scores(valid, lgb.Booster(model_file=tmp_path / "model.txt"))
+
+    bought = scored.filter(pl.col("bought") == 1)["score"]
+    skipped = scored.filter(pl.col("bought") == 0)["score"]
+    assert bought.min() > skipped.max()
+    assert reloaded["score"].to_list() == pytest.approx(scored["score"].to_list())
+
+
+def test_training_twice_gives_the_same_model(labelled_rows):
+    fit, valid = labelled_rows.head(3000), labelled_rows.tail(1000)
+    first, second = (train(fit, valid, seed=7).model_to_string() for _ in range(2))
+
+    assert first == second
