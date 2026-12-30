@@ -24,6 +24,13 @@ uv run python -m scripts.download
 - Metric: Recall@10 (share of the next order's products found in the top 10),
   plus Precision@10.
 
+## Run
+```bash
+uv run python -m recommender.pipeline --sample-users 5000
+uv run python -m recommender.pipeline
+```
+The first command is a quick check on 5,000 users. The second gives the real numbers.
+
 ## Baselines to beat
 1. Most popular products overall
 2. "Buy again": the user's own most frequently bought products
