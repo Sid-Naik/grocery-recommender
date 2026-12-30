@@ -6,7 +6,7 @@ ORDER_TYPES = {
     "order_id": pl.UInt32,
     "user_id": pl.UInt32,
     "eval_set": pl.String,
-    "order_number": pl.UInt16,
+    "order_number": pl.Int16,
     "days_since_prior_order": pl.Float32,
 }
 LINE_TYPES = {"order_id": pl.UInt32, "product_id": pl.UInt32}
@@ -40,6 +40,11 @@ def build_history(orders: pl.DataFrame, lines: pl.DataFrame) -> pl.DataFrame:
 def build_truth(orders: pl.DataFrame, lines: pl.DataFrame) -> pl.DataFrame:
     final = orders.filter(pl.col("eval_set") == "train")
     return lines.join(final, on="order_id").select("user_id", "product_id")
+
+
+def build_gaps(orders: pl.DataFrame) -> pl.DataFrame:
+    final = orders.filter(pl.col("eval_set") == "train")
+    return final.select("user_id", "days_since_prior_order")
 
 
 def split_of() -> pl.Expr:
