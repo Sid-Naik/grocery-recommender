@@ -1,45 +1,13 @@
 # Grocery recommender
 
-Recommends the next products a shopper is likely to buy, using past orders
-from the Instacart dataset. Built end to end: data, baselines, model,
-offline evaluation and a small Streamlit app.
+Predicts the 10 products a shopper is most likely to put in their next order, using their past
+orders. Built end to end on the Instacart dataset: data, baselines, model, offline evaluation
+and a live app.
 
-**Status:** in progress (started Dec 2026)
+**[Try the live app](https://sid-naik-grocery-recommender.streamlit.app/)**. If it's asleep,
+click the button to wake it.
 
-## Problem
-Given a user's past orders, predict which products will be in their next order.
-
-## Data
-Instacart Market Basket Analysis (Kaggle): about 3 million orders from about
-200,000 users across about 50,000 products. Not stored in this repo. To fetch it:
-
-```bash
-uv sync
-uv run python -m scripts.download
-```
-
-## Evaluation
-- Split: by user. 80% fit the model, 10% decide when to stop training, 10% are the test set.
-- Features come only from past orders. Each user's final order is only the answer.
-- Metric: Recall@10 (share of the next order's products found in the top 10),
-  plus Precision@10.
-
-## App
-```bash
-uv run streamlit run streamlit_app.py
-```
-Pick a shopper, change their last order or the days since it, and see the 10 products most
-likely to be in their next one. The app reads only the files in `artifacts/`, so it runs
-without the dataset. The shoppers in `shoppers.json` are made up.
-
-## Train
-```bash
-uv run python -m recommender.pipeline --sample-users 5000
-uv run python -m recommender.pipeline
-```
-The first command is a quick check on 5,000 users and saves nothing. The second gives the
-real numbers and saves the model, scores and app catalogue to `artifacts/`. It takes about
-90 seconds and 2.7 GB of memory on two CPU cores.
+![The app showing a made-up shopper's last order and 10 suggestions, each with a chance and a reason](images/app.png)
 
 ## Results
 Scored on 13,198 shoppers the model never saw:
@@ -51,25 +19,47 @@ Scored on 13,198 shoppers the model never saw:
 | **LightGBM** | **0.3546** | **0.3000** |
 | Ceiling | 0.5555 | 0.5161 |
 
-The ceiling is a perfect ranking of products the shopper has already bought. It stays below 1
-because baskets also contain products that are new to the shopper, and because 10 slots can't
-cover a large basket.
+- **Recall@10** is the share of the next order found in the 10 suggestions. **Precision@10** is
+  the share of the 10 suggestions that were bought.
+- **Most popular** suggests the same 10 best sellers to everyone.
+- **Buy again** suggests the products each shopper has bought most often.
+- **Ceiling** is a perfect ranking of products the shopper has already bought. It stays below 1
+  because baskets also contain products that are new to the shopper, and because 10 slots can't
+  cover a large basket.
 
-## Model
+## How it works
 One LightGBM classifier gives each product a shopper has bought before a chance of being in
-their next order, and the top 10 are recommended. It uses nine features, such as how often
-and how recently they bought the product. It never suggests a product they haven't bought.
+their next order, and the top 10 are recommended. It uses nine features, such as how often and
+how recently they bought the product.
 
-## Baselines to beat
-1. Most popular products overall
-2. "Buy again": the user's own most frequently bought products
+- **No leaks:** features come only from past orders. Each shopper's final order is only the answer.
+- **Split by shopper:** 80% fit the model, 10% decide when to stop training and 10% are the test set.
+- **Same features everywhere:** training and the app call the same `build_features` function.
 
-## Plan
-1. Project setup and an empty app
-2. Evaluation and the first baseline
-3. Features and the "buy again" baseline
-4. LightGBM model and results table
-5. Streamlit app with made-up shoppers
+## What it can't do
+- It never suggests a product the shopper hasn't bought.
+- It has nothing to suggest to a new shopper with no past orders.
+- The app covers 127 products, and its shoppers are made up.
+
+## Run the app
+```bash
+uv sync
+uv run streamlit run streamlit_app.py
+```
+The app reads only saved files in this repo, so it runs without the dataset.
+
+## Train the model
+The first command downloads the Instacart data from
+[Kaggle](https://www.kaggle.com/datasets/yasserh/instacart-online-grocery-basket-analysis-dataset):
+about 3 million orders from about 200,000 shoppers. The other two train the model.
+```bash
+uv run python -m scripts.download
+uv run python -m recommender.pipeline --sample-users 5000
+uv run python -m recommender.pipeline
+```
+The 5,000-shopper run is a quick check and saves nothing. The full run saves the model, scores
+and app catalogue to `artifacts/`. It takes about 90 seconds and 2.7 GB of memory on two CPU
+cores.
 
 ## Dataset terms
 "The Instacart Online Grocery Shopping Dataset 2017" is for non-commercial use only and can't
