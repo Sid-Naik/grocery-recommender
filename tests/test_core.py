@@ -97,10 +97,11 @@ def test_top_k_breaks_ties_by_product_id():
             "score": [0.1, 0.5, 0.5, 0.5, 0.9],
         }
     )
-    expected = [(1, 40), (1, 10), (1, 20), (2, 50)]
+    best = top_k(rows, ["score"], k=3)
 
-    assert top_k(rows, ["score"], k=3).rows() == expected
-    assert top_k(rows.reverse(), ["score"], k=3).rows() == expected
+    assert best["user_id"].to_list() == [1, 1, 1, 2]
+    assert best["product_id"].to_list() == [40, 10, 20, 50]
+    assert best.equals(top_k(rows.reverse(), ["score"], k=3))
 
 
 def test_popular_gives_everyone_the_best_sellers():
@@ -161,7 +162,10 @@ def test_one_shopper_gets_the_same_features_alone_or_in_a_crowd(history, gaps):
 def test_buy_again_breaks_ties_by_latest_purchase(history, gaps):
     features = build_features(history, gaps, product_stats(history))
 
-    assert buy_again(features, k=2).rows() == [(1, 12), (1, 10), (2, 10)]
+    best = buy_again(features, k=2)
+
+    assert best["user_id"].to_list() == [1, 1, 2]
+    assert best["product_id"].to_list() == [12, 10, 10]
 
 
 def test_ceiling_only_counts_products_bought_before(history, gaps):
@@ -172,7 +176,7 @@ def test_ceiling_only_counts_products_bought_before(history, gaps):
     )
     best = ceiling(features, truth, k=10)
 
-    assert best.rows() == [(1, 11)]
+    assert best["product_id"].to_list() == [11]
     assert score_at_k(best, truth, k=10)["recall"] == pytest.approx((1 / 2 + 0) / 2)
 
 

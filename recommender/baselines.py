@@ -6,7 +6,6 @@ def top_k(rows: pl.DataFrame, by: list[str], k: int) -> pl.DataFrame:
         rows.sort("user_id", *by, "product_id", descending=[False, *[True] * len(by), False])
         .group_by("user_id", maintain_order=True)
         .head(k)
-        .select("user_id", "product_id")
     )
 
 

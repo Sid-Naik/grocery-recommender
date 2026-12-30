@@ -1,0 +1,66 @@
+{
+  "Maya, cooks vegetarian": {
+    "days_since": 7,
+    "baskets": [
+      ["Baby spinach", "Avocados", "Tofu", "Garlic", "Red bell peppers", "Coconut milk", "Cilantro"],
+      ["Baby spinach", "Avocados", "Tofu", "Yellow onions", "Garlic", "Red bell peppers", "Hummus", "Dark chocolate almonds"],
+      ["Baby spinach", "Avocados", "Chickpeas", "Garlic", "Red bell peppers", "Eggs", "Coconut milk", "Fresh ginger"],
+      ["Tofu", "Yellow onions", "Eggs", "Coconut milk", "Brown rice", "Hummus", "Sweet potatoes", "Dark chocolate almonds"],
+      ["Baby spinach", "Avocados", "Tofu", "Chickpeas", "Red bell peppers", "Coconut milk", "Cilantro", "Brown rice", "Feta", "Hummus", "Canned tomatoes"],
+      ["Tofu", "Chickpeas", "Yellow onions", "Hummus", "Sweet potatoes", "Dark chocolate almonds"],
+      ["Baby spinach", "Avocados", "Tofu", "Garlic", "Eggs", "Cilantro", "Feta", "Hummus", "Canned tomatoes"],
+      ["Baby spinach", "Avocados", "Tofu", "Chickpeas", "Yellow onions", "Garlic", "Red bell peppers", "Coconut milk", "Feta", "Sweet potatoes", "Dark chocolate almonds"],
+      ["Baby spinach", "Avocados", "Chickpeas", "Garlic", "Red bell peppers", "Limes", "Brown rice", "Hummus", "Canned tomatoes"],
+      ["Baby spinach", "Tofu", "Chickpeas", "Yellow onions", "Red bell peppers", "Eggs", "Feta", "Hummus"],
+      ["Avocados", "Tofu", "Red bell peppers", "Eggs", "Coconut milk", "Cilantro", "Brown rice", "Hummus"],
+      ["Baby spinach", "Avocados", "Tofu", "Chickpeas", "Yellow onions", "Red bell peppers", "Eggs", "Limes", "Brown rice", "Canned tomatoes"]
+    ]
+  },
+  "The Carters, family with a toddler": {
+    "days_since": 6,
+    "baskets": [
+      ["Whole milk", "Bananas", "String cheese", "Whole wheat bread", "Chicken nuggets", "Honey nut cereal", "Apple sauce", "Paper towels", "Clementines", "Frozen waffles", "Laundry detergent"],
+      ["Whole milk", "Baby wipes", "Strawberries", "String cheese", "Whole wheat bread", "Eggs", "Apple sauce", "Ground beef", "Pasta sauce", "Clementines", "Frozen waffles"],
+      ["Whole milk", "Bananas", "Baby wipes", "Whole wheat bread", "Eggs", "Apple sauce", "Pasta sauce", "Clementines"],
+      ["Whole milk", "Baby food", "String cheese", "Whole wheat bread", "Eggs", "Paper towels", "Frozen waffles", "Laundry detergent"],
+      ["Whole milk", "Bananas", "Baby food", "Baby wipes", "String cheese", "Whole wheat bread", "Chicken nuggets", "Paper towels"],
+      ["Whole milk", "Bananas", "Baby wipes", "Strawberries", "String cheese", "Eggs", "Chicken nuggets", "Honey nut cereal", "Baby carrots", "Frozen waffles"],
+      ["Bananas", "Baby wipes", "Eggs", "Ground beef", "Spaghetti"],
+      ["Whole milk", "Bananas", "Baby food", "Baby wipes", "Strawberries", "Eggs", "Spaghetti", "Pasta sauce", "Baby carrots", "Clementines", "Frozen waffles"],
+      ["Whole milk", "Bananas", "Baby food", "Strawberries", "String cheese", "Whole wheat bread", "Apple sauce", "Frozen waffles"],
+      ["Whole milk", "Bananas", "Strawberries", "String cheese", "Whole wheat bread", "Eggs", "Ground beef", "Baby carrots", "Clementines", "Frozen waffles"]
+    ]
+  },
+  "Sam, student on a budget": {
+    "days_since": 14,
+    "baskets": [
+      ["Bananas", "Peanut butter", "Whole wheat bread", "Eggs", "Spaghetti", "Pasta sauce", "Frozen cheese pizza", "Soda", "Cheddar", "Black beans"],
+      ["Bananas", "Peanut butter", "Whole wheat bread", "Eggs", "Frozen cheese pizza", "Cheddar", "Black beans"],
+      ["Bananas", "Whole wheat bread", "Frozen cheese pizza", "Soda"],
+      ["Bananas", "Whole wheat bread", "Eggs", "Frozen cheese pizza", "Cheddar"],
+      ["Bananas", "Whole wheat bread", "Eggs", "Spaghetti", "White rice", "Black beans"]
+    ]
+  },
+  "Alex, trains every day": {
+    "days_since": 5,
+    "baskets": [
+      ["Chicken breasts", "Plain Greek yogurt", "Eggs", "Broccoli", "Bananas", "Canned tuna", "Sparkling water", "Baby spinach", "Brown rice", "Cashews"],
+      ["Chicken breasts", "Plain Greek yogurt", "Eggs", "Oats", "Broccoli", "Blueberries", "Canned tuna", "Ground turkey", "Sparkling water", "Cashews"],
+      ["Chicken breasts", "Plain Greek yogurt", "Eggs", "Blueberries", "Baby spinach"],
+      ["Chicken breasts", "Plain Greek yogurt", "Eggs", "Bananas", "Sweet potatoes", "Blueberries", "Ground turkey"],
+      ["Eggs", "Bananas", "Sweet potatoes", "Blueberries", "Sparkling water", "Cashews"],
+      ["Chicken breasts", "Plain Greek yogurt", "Bananas", "Sparkling water", "Baby spinach", "Brown rice", "Cashews"],
+      ["Chicken breasts", "Plain Greek yogurt", "Eggs", "Broccoli", "Bananas", "Sweet potatoes", "Blueberries", "Ground turkey", "Sparkling water"],
+      ["Chicken breasts", "Plain Greek yogurt", "Eggs", "Oats", "Broccoli", "Bananas", "Sweet potatoes", "Blueberries", "Canned tuna", "Ground turkey", "Sparkling water", "Baby spinach", "Brown rice", "Cashews"]
+    ]
+  },
+  "Jo, shops once a month": {
+    "days_since": 30,
+    "baskets": [
+      ["Toilet paper", "Paper towels", "Dish soap", "Trash bags", "Cold brew coffee", "Half and half", "Canned tomatoes", "Chicken broth", "Butter", "Cheddar", "Potatoes", "Bacon", "Granola bars"],
+      ["Toilet paper", "Paper towels", "Dish soap", "Cold brew coffee", "Canned tomatoes", "Chicken broth", "Butter", "Potatoes", "Bacon"],
+      ["Toilet paper", "Paper towels", "Dish soap", "Trash bags", "Cold brew coffee", "Half and half", "Canned tomatoes", "Butter", "Bacon", "Orange juice"],
+      ["Toilet paper", "Paper towels", "Trash bags", "Cold brew coffee", "Half and half", "Canned tomatoes", "Yellow onions", "Bacon", "Granola bars"]
+    ]
+  }
+}
